@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.ilook.camera'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.ilook.camera'
+        minSdk 29
+        targetSdk 34
+        versionCode run
+        versionName "1.0.${run}"
+    }
+
+    // A fixed personal signing key, so each new build installs over the old one.
+    signingConfigs {
+        personal {
+            storeFile file('ilook.keystore')
+            storePassword 'ilookcamera'
+            keyAlias 'ilook'
+            keyPassword 'ilookcamera'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.personal
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    def camerax = '1.4.1'
+    implementation "androidx.camera:camera-core:$camerax"
+    implementation "androidx.camera:camera-camera2:$camerax"
+    implementation "androidx.camera:camera-lifecycle:$camerax"
+    implementation "androidx.camera:camera-view:$camerax"
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
+}
